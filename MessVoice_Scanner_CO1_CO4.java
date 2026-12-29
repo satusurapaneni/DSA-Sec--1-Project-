@@ -1,4 +1,6 @@
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 /**
@@ -7,38 +9,38 @@ import java.util.Scanner;
  */
 public class MessVoice_Scanner_CO1_CO4 {
 
-    // CO1: Count word IDs and report repeated words.
-    static void analyzeComplaintWords(int[] wordIds) {
-        if (wordIds.length == 0) {
-            System.out.println("No word IDs entered.");
+    // CO1: Count complaint words and report repeated words.
+    static void analyzeComplaintWords(String[] words) {
+        if (words.length == 0) {
+            System.out.println("No complaint words entered.");
             return;
         }
 
-        int maximumId = 0;
-        for (int id : wordIds) {
-            if (id < 0) {
-                throw new IllegalArgumentException("Word IDs must be non-negative.");
-            }
-            maximumId = Math.max(maximumId, id);
+        Map<String, Integer> frequency = new HashMap<>();
+
+        for (String word : words) {
+            String cleanWord = word.toLowerCase();
+            frequency.put(cleanWord, frequency.getOrDefault(cleanWord, 0) + 1);
         }
 
-        int[] frequency = new int[maximumId + 1];
-        for (int id : wordIds) {
-            frequency[id]++;
-        }
-
-        int mostFrequentId = 0;
+        String mostFrequentWord = "";
+        int highestFrequency = 0;
         boolean foundRepeatedWord = false;
 
-        System.out.print("Repeated word IDs: ");
-        for (int id = 0; id < frequency.length; id++) {
-            if (frequency[id] > 1) {
-                System.out.print(id + " (" + frequency[id] + " times) ");
+        System.out.print("Repeated complaint words: ");
+
+        for (Map.Entry<String, Integer> entry : frequency.entrySet()) {
+            String word = entry.getKey();
+            int count = entry.getValue();
+
+            if (count > 1) {
+                System.out.print(word + " (" + count + " times) ");
                 foundRepeatedWord = true;
             }
 
-            if (frequency[id] > frequency[mostFrequentId]) {
-                mostFrequentId = id;
+            if (count > highestFrequency) {
+                highestFrequency = count;
+                mostFrequentWord = word;
             }
         }
 
@@ -48,8 +50,8 @@ public class MessVoice_Scanner_CO1_CO4 {
 
         System.out.println();
         System.out.println("Repeated word found: " + (foundRepeatedWord ? "yes" : "no"));
-        System.out.println("Most frequent word ID: " + mostFrequentId);
-        System.out.println("Frequency: " + frequency[mostFrequentId]);
+        System.out.println("Most common complaint word: " + mostFrequentWord);
+        System.out.println("Frequency: " + highestFrequency);
     }
 
     // CO2: Recursively check a coupon code for palindrome structure.
@@ -170,6 +172,24 @@ public class MessVoice_Scanner_CO1_CO4 {
         return values;
     }
 
+    static String[] readWords(Scanner scanner) {
+        System.out.println("Enter complaints separated by commas:");
+        System.out.println("Example: cold, hot, not good, food quality");
+        String line = scanner.nextLine().trim();
+
+        if (line.isEmpty()) {
+            return new String[0];
+        }
+
+        String[] complaints = line.split(",");
+
+        for (int i = 0; i < complaints.length; i++) {
+            complaints[i] = complaints[i].trim();
+        }
+
+        return complaints;
+    }
+
     static boolean isSorted(int[] values) {
         for (int i = 1; i < values.length; i++) {
             if (values[i] < values[i - 1]) {
@@ -205,8 +225,8 @@ public class MessVoice_Scanner_CO1_CO4 {
                 try {
                     switch (choice) {
                         case 1:
-                            int[] wordIds = readArray(scanner, "Enter complaint word IDs");
-                            analyzeComplaintWords(wordIds);
+                            String[] words = readWords(scanner);
+                            analyzeComplaintWords(words);
                             break;
 
                         case 2:
